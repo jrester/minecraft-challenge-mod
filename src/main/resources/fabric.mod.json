@@ -3,15 +3,15 @@
 	"id": "challenge",
 	"version": "${version}",
 	"name": "Challenge mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Adds configurable challenges to a Minecraft server: hardcore, boss hunts, scrambled and randomized drops and mobs, and more.",
 	"authors": [
-		"Me!"
+		"Jan-Niklas Weghorn"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/jrester/minecraft-challenge-mod",
+		"sources": "https://github.com/jrester/minecraft-challenge-mod"
 	},
-	"license": "CC0-1.0",
+	"license": "GPL-3.0-only",
 	"icon": "assets/challenge/icon.png",
 	"environment": "*",
 	"entrypoints": {
@@ -25,10 +25,7 @@
 	"depends": {
 		"fabricloader": ">=0.16.2",
 		"minecraft": "~26.1",
-		"java": ">=21",
+		"java": ">=25",
 		"fabric-api": "*"
-	},
-	"suggests": {
-		"another-mod": "*"
 	}
 }

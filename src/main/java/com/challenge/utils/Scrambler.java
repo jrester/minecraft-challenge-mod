@@ -20,7 +20,7 @@ public class Scrambler<T> {
     String uuid = player.getStringUUID();
     int modifier;
     if (!playerModifiers.containsKey(uuid)) {
-      modifier = Math.abs(this.random.nextInt());
+      modifier = this.random.nextInt(Integer.MAX_VALUE);
       this.playerModifiers.put(uuid, modifier);
     } else {
       modifier = this.playerModifiers.get(uuid).intValue();
@@ -30,7 +30,10 @@ public class Scrambler<T> {
 
   public T getScrambledForPlayer(int itemModifier, Player player, MinecraftServer server) {
     int playerModifier = this.getModifierForPlayer(player);
-    int totalModifier = Math.abs((itemModifier + playerModifier) * (playerModifier + 1));
-    return this.selector.selectWithModifier(totalModifier);
+    // Compute in long and floorMod back into range, so int overflow cannot produce a negative
+    // modifier (and with it a negative list index in the selector).
+    long totalModifier = ((long) itemModifier + playerModifier) * (playerModifier + 1L);
+    return this.selector.selectWithModifier(
+        Math.floorMod(totalModifier, this.selector.getMaxSelectionModifier()));
   }
 }

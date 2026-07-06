@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
@@ -55,13 +56,17 @@ public class CategorizedItemSelector implements Selector<ItemStack> {
     }
 
     for (Item item : allItems) {
-      if (item.getName(item.getDefaultInstance()).toString().endsWith("smithing_templae")) {
+      // Match on registry paths (e.g. "angler_pottery_sherd"), not on display name components.
+      String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+      if (path.endsWith("smithing_template")) {
         canonicalItems.get(ItemCategory.SMITHING_TEMPLATE).add(item);
-      } else if (item.getName(item.getDefaultInstance()).toString().endsWith("pottery_sherd")) {
+      } else if (path.endsWith("pottery_sherd")) {
         canonicalItems.get(ItemCategory.POTTERY_SHERD).add(item);
+      } else if (path.endsWith("banner_pattern")) {
+        canonicalItems.get(ItemCategory.BANNER_PATTERN).add(item);
       } else if (item == Items.ENCHANTED_BOOK) {
         canonicalItems.get(ItemCategory.ENCHANTED_BOOK).add(item);
-      } else if (item.getName(item.getDefaultInstance()).toString().contains("copper")) {
+      } else if (path.contains("copper")) {
         canonicalItems.get(ItemCategory.COPPER).add(item);
       } else {
         canonicalItems.get(ItemCategory.GENERAL).add(item);

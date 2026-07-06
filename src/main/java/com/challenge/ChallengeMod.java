@@ -20,6 +20,7 @@ import java.util.List;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -29,6 +30,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.SimpleMenuProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -128,6 +130,10 @@ public class ChallengeMod implements DedicatedServerModInitializer {
   public int configChallengeCommand(CommandContext<CommandSourceStack> ctx) {
     CommandSourceStack source = ctx.getSource();
     ServerPlayer player = source.getPlayer();
+    if (player == null) {
+      source.sendFailure(Component.literal("/challenge config must be run by a player"));
+      return 0;
+    }
 
     player.openMenu(
         new SimpleMenuProvider(
@@ -154,15 +160,15 @@ public class ChallengeMod implements DedicatedServerModInitializer {
         (handler, sender, server) -> {
           ServerPlayer newPlayer = handler.getPlayer();
           this.players.add(newPlayer);
-          this.challengeTimeController.addPlayer(newPlayer);
         });
 
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> {
           ServerPlayer oldPlayer = handler.getPlayer();
           this.players.remove(oldPlayer);
-          this.challengeTimeController.removePlayer(oldPlayer);
         });
+
+    ServerTickEvents.END_SERVER_TICK.register(this.challengeTimeController::tick);
 
     ServerLifecycleEvents.SERVER_STARTED.register(
         (server) -> {
@@ -185,10 +191,10 @@ public class ChallengeMod implements DedicatedServerModInitializer {
         (dispatcher, registryAccess, environment) -> {
           dispatcher.register(
               Commands.literal("challenge")
-                  // If the command does not have a permission check, the mod initialization fails
-                  // on the  prod server.
-                  // Not sure why it is required, but this noop fixes it...
-                  .requires(source -> true)
+                  // The command must have a permission check, otherwise the mod initialization
+                  // fails on the prod server.
+                  .requires(
+                      source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                   .then(Commands.literal("config").executes(this::configChallengeCommand))
                   .then(Commands.literal("start").executes(this::startChallengeCommand))
                   .then(Commands.literal("stop").executes(this::stopChallengeCommand))

@@ -1,57 +1,39 @@
 package com.challenge;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 class ChallengeTimeController {
-  public static final Logger LOGGER = LoggerFactory.getLogger(ChallengeMod.MOD_ID);
-
-  private List<ServerPlayer> players = new LinkedList<>();
-  private ScheduledThreadPoolExecutor executor;
-  private ScheduledFuture<?> timer;
+  // Update the overlay every 10 ticks (500ms), matching the old timer interval.
+  private static final int DISPLAY_INTERVAL_TICKS = 10;
 
   private long startTime = 0;
   private long alreadyElapsed = 0;
   private boolean paused = false;
   private boolean running = false;
+  private int ticksSinceDisplay = 0;
 
-  class ChallengeTimer implements Runnable {
-    public void run() {
-      TextColor red = TextColor.parseColor("red").getOrThrow();
-      Component message;
-      if (paused) {
-        message = Component.literal("Challenge Paused").setStyle(Style.EMPTY.withColor(red));
-      } else {
-        long currentTime = System.currentTimeMillis();
-        long elapsedTime = currentTime - startTime + alreadyElapsed;
-        String timeFormated = ChallengeTimeController.formatElapsedTime(elapsedTime);
-        message =
-            Component.literal(timeFormated).setStyle(Style.EMPTY.withColor(red).withBold(true));
-      }
-      for (ServerPlayer player : players) {
-        player.sendOverlayMessage(message);
-      }
+  // Called from the server tick event, so all state stays on the server thread.
+  public void tick(MinecraftServer server) {
+    if (!running) return;
+    if (++this.ticksSinceDisplay < DISPLAY_INTERVAL_TICKS) return;
+    this.ticksSinceDisplay = 0;
+
+    TextColor red = TextColor.parseColor("red").getOrThrow();
+    Component message;
+    if (paused) {
+      message = Component.literal("Challenge Paused").setStyle(Style.EMPTY.withColor(red));
+    } else {
+      long elapsedTime = System.currentTimeMillis() - this.startTime + this.alreadyElapsed;
+      String timeFormated = ChallengeTimeController.formatElapsedTime(elapsedTime);
+      message = Component.literal(timeFormated).setStyle(Style.EMPTY.withColor(red).withBold(true));
     }
-  }
-
-  public void addPlayer(ServerPlayer player) {
-    if (!this.players.contains(player)) {
-      this.players.add(player);
-    }
-  }
-
-  public void removePlayer(ServerPlayer player) {
-    if (!this.players.contains(player)) {
-      this.players.remove(player);
+    for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+      player.sendOverlayMessage(message);
     }
   }
 
@@ -67,9 +49,7 @@ class ChallengeTimeController {
     if (running) return;
     this.alreadyElapsed = 0;
     this.startTime = System.currentTimeMillis();
-    this.executor = new ScheduledThreadPoolExecutor(1);
-    Runnable _timer = new ChallengeTimer();
-    this.timer = this.executor.scheduleAtFixedRate(_timer, 0, 500, TimeUnit.MILLISECONDS);
+    this.ticksSinceDisplay = 0;
     this.running = true;
   }
 
@@ -91,8 +71,6 @@ class ChallengeTimeController {
 
   public void stop() {
     if (!running) return;
-    this.timer.cancel(true);
-    this.executor.close();
 
     long totalElapsedTime = this.alreadyElapsed;
     if (!this.paused) {

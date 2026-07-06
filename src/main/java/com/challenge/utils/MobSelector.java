@@ -16,11 +16,11 @@ public class MobSelector implements Selector<EntityType> {
   }
 
   public int getMaxSelectionModifier() {
-    return mobs.size() - 1;
+    return mobs.size();
   }
 
   public EntityType selectWithModifier(final int modifier) {
-    int scopedIndex = modifier % getMaxSelectionModifier();
+    int scopedIndex = Math.floorMod(modifier, this.mobs.size());
     return this.mobs.get(scopedIndex);
   }
 }

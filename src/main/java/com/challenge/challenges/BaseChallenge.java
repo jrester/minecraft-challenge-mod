@@ -10,7 +10,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -103,7 +102,7 @@ public abstract class BaseChallenge {
       final Item item, ResourceKey<Enchantment> enchantment, final int level) {
     ItemStack itemStack = asIndicatorItemStack(item);
     Holder.Reference<Enchantment> enchantmentRef =
-        Helpers.getEnchantment(this.getServer(), Enchantments.FORTUNE);
+        Helpers.getEnchantment(this.getServer(), enchantment);
     itemStack.enchant(enchantmentRef, level);
     return itemStack;
   }
