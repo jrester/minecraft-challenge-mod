@@ -41,9 +41,6 @@ public class Helpers {
     return enchantmentRegistry.stream().toList();
   }
 
-  /*
-   * Helper method for getting enchantments, because somehow it is not trivial...
-   */
   public static Holder.Reference<Enchantment> getEnchantment(
       MinecraftServer server, ResourceKey<Enchantment> enchantment) {
     RegistryAccess registryAccess = server.registryAccess();

@@ -30,7 +30,7 @@ public class Scrambler<T> {
 
   public T getScrambledForPlayer(int itemModifier, Player player, MinecraftServer server) {
     int playerModifier = this.getModifierForPlayer(player);
-    int totalModifier = Math.abs(itemModifier * playerModifier + playerModifier);
+    int totalModifier = Math.abs((itemModifier + playerModifier) * (playerModifier + 1));
     return this.selector.selectWithModifier(totalModifier);
   }
 }
