@@ -5,6 +5,7 @@ import com.challenge.challenges.DeleteBlocksOnBreak;
 import com.challenge.challenges.HardcoreChallenge;
 import com.challenge.challenges.NoCraftingTableChallenge;
 import com.challenge.challenges.RandomBlockDropsChallenge;
+import com.challenge.challenges.RandomItemsOnDamageChallenge;
 import com.challenge.challenges.RandomMobDropsChallenge;
 import com.challenge.challenges.RandomMobSpeedChallenge;
 import com.challenge.challenges.RandomMobsOnDamageChallenge;
@@ -182,6 +183,7 @@ public class ChallengeMod implements DedicatedServerModInitializer {
           this.addChallenge(new RandomBlockDropsChallenge(), server);
           this.addChallenge(new RandomMobsOnDamageChallenge(), server);
           this.addChallenge(new ScrambledMobsOnDamageChallenge(), server);
+          this.addChallenge(new RandomItemsOnDamageChallenge(), server);
           this.addChallenge(new NoCraftingTableChallenge(), server);
           this.addChallenge(new RandomMobSpeedChallenge(), server);
           this.addChallenge(new DeleteBlocksOnBreak(), server);
