@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +28,7 @@ public abstract class AbstractMobsOnDamageChallenge extends BaseChallenge {
             if (!(source.getEntity() instanceof Player)) return;
             // Do not change ender dragon in the end
             Level level = entity.level();
-            if (entity.getType().equals(EntityType.ENDER_DRAGON)
+            if (entity.getType().equals(EntityTypes.ENDER_DRAGON)
                 && level.dimensionType().hasEnderDragonFight()) return;
 
             // If we got this far, this means that

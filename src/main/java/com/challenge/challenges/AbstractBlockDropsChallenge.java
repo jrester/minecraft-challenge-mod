@@ -22,7 +22,7 @@ public abstract class AbstractBlockDropsChallenge extends BaseChallenge {
             ItemStack itemStack = this.getItem(world, player, state);
             // Make sure to spawn the item at the canter of the original block, because otherwise it
             // will glitch into the blocks around
-            Vec3 blockCenterPos = pos.getCenter();
+            Vec3 blockCenterPos = Vec3.atCenterOf(pos);
             ItemEntity itemEntity =
                 new ItemEntity(
                     world, blockCenterPos.x(), blockCenterPos.y(), blockCenterPos.z(), itemStack);
