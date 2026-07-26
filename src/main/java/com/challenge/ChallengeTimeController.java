@@ -16,6 +16,10 @@ class ChallengeTimeController {
   private boolean paused = false;
   private boolean running = false;
   private int ticksSinceDisplay = 0;
+  // Time limit in ms for countdown mode. 0 = disabled, i.e. count up as before.
+  private long limitMillis = 0;
+  // Fired once when a countdown reaches zero, so the run can end as a loss.
+  private Runnable onTimeout = () -> {};
 
   // Called from the server tick event, so all state stays on the server thread.
   public void tick(MinecraftServer server) {
@@ -24,16 +28,26 @@ class ChallengeTimeController {
     this.ticksSinceDisplay = 0;
 
     TextColor red = TextColor.parseColor("red").getOrThrow();
+    boolean timedOut = false;
     Component message;
     if (paused) {
       message = Component.literal("Challenge Paused").setStyle(Style.EMPTY.withColor(red));
     } else {
       long elapsedTime = System.currentTimeMillis() - this.startTime + this.alreadyElapsed;
-      String timeFormated = ChallengeTimeController.formatElapsedTime(elapsedTime);
+      long displayMillis = elapsedTime;
+      if (limitMillis > 0) {
+        long remaining = limitMillis - elapsedTime;
+        timedOut = remaining <= 0;
+        displayMillis = timedOut ? 0 : remaining;
+      }
+      String timeFormated = ChallengeTimeController.formatElapsedTime(displayMillis);
       message = Component.literal(timeFormated).setStyle(Style.EMPTY.withColor(red).withBold(true));
     }
     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
       player.sendOverlayMessage(message);
+    }
+    if (timedOut) {
+      this.onTimeout.run();
     }
   }
 
@@ -82,6 +96,18 @@ class ChallengeTimeController {
     this.startTime = 0;
     this.paused = false;
     this.running = false;
+  }
+
+  public void setLimitMillis(long limitMillis) {
+    this.limitMillis = limitMillis;
+  }
+
+  public long getLimitMillis() {
+    return limitMillis;
+  }
+
+  public void setOnTimeout(Runnable onTimeout) {
+    this.onTimeout = onTimeout;
   }
 
   public boolean isRunning() {

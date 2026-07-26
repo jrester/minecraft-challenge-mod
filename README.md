@@ -17,6 +17,7 @@ If the mod was loaded successfully, you will have the following commands availab
 | `/challenge pause`  | Pause the timer of the challenge              |                                                                                              |
 | `/challenge resume` | Resume the timer of the challenge             |                                                                                              |
 | `/challenge stop`   | Stop a running challenge                      |                                                                                              |
+| `/challenge time <duration>` | Set a countdown time limit (e.g. `2h`, `90m`, `30s`, or `1h30m`). The timer then counts down and the run ends as a loss when it hits zero. Use `0` to disable and count up again. | Set it before starting. |
 
 | Challenge configuration interface with no challenges active | Challenge configuration interface with Hardcore, Slay Enderdragon, Scrambled Mob Drops and Destroy Blocks on Break enabled |
 | --- | --- |

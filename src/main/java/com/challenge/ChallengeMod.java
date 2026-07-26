@@ -15,9 +15,14 @@ import com.challenge.challenges.ScrambledMobsOnDamageChallenge;
 import com.challenge.challenges.SlayEnderDragonChallenge;
 import com.challenge.challenges.SlayWardenChallenge;
 import com.challenge.challenges.SlayWitherChallenge;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -145,6 +150,58 @@ public class ChallengeMod implements DedicatedServerModInitializer {
     return 1;
   }
 
+  public int setTimeCommand(CommandContext<CommandSourceStack> ctx) {
+    CommandSourceStack source = ctx.getSource();
+    String raw = StringArgumentType.getString(ctx, "duration");
+    long millis;
+    try {
+      millis = parseDuration(raw);
+    } catch (IllegalArgumentException e) {
+      source.sendFailure(
+          Component.literal(
+              "Invalid duration: " + raw + " (use e.g. 2h, 90m, 30s, or 0 to disable)"));
+      return 0;
+    }
+
+    this.challengeTimeController.setLimitMillis(millis);
+    if (millis == 0) {
+      source.sendSuccess(() -> Component.literal("Time limit disabled (counting up)"), true);
+    } else {
+      String formatted = ChallengeTimeController.formatElapsedTime(millis);
+      source.sendSuccess(() -> Component.literal("Time limit set to " + formatted), true);
+    }
+    return 1;
+  }
+
+  private static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)([hms])");
+
+  // Parses durations like "2h", "90m", "30s" or a combination ("1h30m"). "0"/"off"
+  // disables the limit. Throws IllegalArgumentException on anything else.
+  static long parseDuration(String raw) {
+    String s = raw.trim().toLowerCase(Locale.ROOT);
+    if (s.equals("0") || s.equals("off")) return 0;
+
+    Matcher m = DURATION_PATTERN.matcher(s);
+    long total = 0;
+    int matchedEnd = 0;
+    boolean any = false;
+    while (m.find()) {
+      // Reject gaps between matches so garbage like "2h!5m" doesn't parse.
+      if (m.start() != matchedEnd) throw new IllegalArgumentException(raw);
+      any = true;
+      long value = Long.parseLong(m.group(1));
+      switch (m.group(2)) {
+        case "h" -> total += TimeUnit.HOURS.toMillis(value);
+        case "m" -> total += TimeUnit.MINUTES.toMillis(value);
+        case "s" -> total += TimeUnit.SECONDS.toMillis(value);
+        default -> throw new IllegalArgumentException(raw);
+      }
+      matchedEnd = m.end();
+    }
+    if (!any || matchedEnd != s.length()) throw new IllegalArgumentException(raw);
+    return total;
+  }
+
   public void onChallengeFinished(BaseChallenge challenge, boolean success) {
     stopChallenge(success);
   }
@@ -169,6 +226,7 @@ public class ChallengeMod implements DedicatedServerModInitializer {
           this.players.remove(oldPlayer);
         });
 
+    this.challengeTimeController.setOnTimeout(() -> this.stopChallenge(false));
     ServerTickEvents.END_SERVER_TICK.register(this.challengeTimeController::tick);
 
     ServerLifecycleEvents.SERVER_STARTED.register(
@@ -201,7 +259,12 @@ public class ChallengeMod implements DedicatedServerModInitializer {
                   .then(Commands.literal("start").executes(this::startChallengeCommand))
                   .then(Commands.literal("stop").executes(this::stopChallengeCommand))
                   .then(Commands.literal("pause").executes(this::pauseChallengeCommand))
-                  .then(Commands.literal("resume").executes(this::resumeChallengeCommand)));
+                  .then(Commands.literal("resume").executes(this::resumeChallengeCommand))
+                  .then(
+                      Commands.literal("time")
+                          .then(
+                              Commands.argument("duration", StringArgumentType.word())
+                                  .executes(this::setTimeCommand))));
         });
   }
 }
