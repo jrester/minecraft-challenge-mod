@@ -15,7 +15,7 @@
 	"icon": "assets/challenge/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"server": [
+		"main": [
 			"com.challenge.ChallengeMod"
 		]
 	},

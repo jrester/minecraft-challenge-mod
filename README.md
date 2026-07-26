@@ -4,7 +4,9 @@ A mob that adds new challenges to minecraft.
 
 # Installation
 
-The mob is currently server side only. Download the packaged jar and install it in your servers mod folder.
+Download the packaged jar and install it in your mods folder. It works both on a dedicated server and on a client, so you can also run the challenges in singleplayer or a LAN world.
+
+Singleplayer note: the `/challenge` commands need gamemaster permission, which you only have when the world was created with cheats (allow commands) enabled.
 
 # Usage
 

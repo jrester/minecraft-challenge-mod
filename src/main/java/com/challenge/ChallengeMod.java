@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -41,7 +41,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ChallengeMod implements DedicatedServerModInitializer {
+public class ChallengeMod implements ModInitializer {
   public static final String MOD_ID = "challenge";
 
   // This logger is used to write text to the console and the log file.
@@ -213,7 +213,7 @@ public class ChallengeMod implements DedicatedServerModInitializer {
   }
 
   @Override
-  public void onInitializeServer() {
+  public void onInitialize() {
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> {
           ServerPlayer newPlayer = handler.getPlayer();
