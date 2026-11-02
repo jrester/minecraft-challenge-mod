@@ -33,6 +33,6 @@ The layers, from vanilla up:
 
 ## Gotchas
 
-- The `/challenge` command registration needs the noop `.requires(source -> true)`; removing it breaks mod init on the prod server (see comment in `ChallengeMod`).
+- The `/challenge` command registration needs a `.requires(...)` permission check; removing it breaks mod init on the prod server (see comment in `ChallengeMod`). It requires `COMMANDS_GAMEMASTER`, so only ops see the command. The dev server in `run/` runs with `online-mode=false`, where players get offline UUIDs that don't match `ops.json` entries from online mode; `op <name>` in the server console fixes it.
 - `fabric.mod.json` has `"${version}"` expanded by `processResources` from `mod_version` in `gradle.properties`; bump the version there.
 - `remappedSrc/` and `bin/` are build leftovers, not sources; the real code is only under `src/main/java`.
