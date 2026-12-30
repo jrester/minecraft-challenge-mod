@@ -15,7 +15,6 @@ import com.challenge.challenges.ScrambledMobsOnDamageChallenge;
 import com.challenge.challenges.SlayEnderDragonChallenge;
 import com.challenge.challenges.SlayWardenChallenge;
 import com.challenge.challenges.SlayWitherChallenge;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.LinkedList;
 import java.util.List;
@@ -28,15 +27,16 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.SimpleMenuProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -152,7 +152,7 @@ public class ChallengeMod implements ModInitializer {
 
   public int setTimeCommand(CommandContext<CommandSourceStack> ctx) {
     CommandSourceStack source = ctx.getSource();
-    String raw = StringArgumentType.getString(ctx, "duration");
+    String raw = StringArgument.getString(ctx, "duration");
     long millis;
     try {
       millis = parseDuration(raw);
@@ -253,8 +253,7 @@ public class ChallengeMod implements ModInitializer {
               Commands.literal("challenge")
                   // The command must have a permission check, otherwise the mod initialization
                   // fails on the prod server.
-                  .requires(
-                      source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                  .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                   .then(Commands.literal("config").executes(this::configChallengeCommand))
                   .then(Commands.literal("start").executes(this::startChallengeCommand))
                   .then(Commands.literal("stop").executes(this::stopChallengeCommand))
@@ -263,7 +262,7 @@ public class ChallengeMod implements ModInitializer {
                   .then(
                       Commands.literal("time")
                           .then(
-                              Commands.argument("duration", StringArgumentType.word())
+                              Commands.argument("duration", StringArgument.word())
                                   .executes(this::setTimeCommand))));
         });
   }

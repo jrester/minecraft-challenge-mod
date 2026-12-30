@@ -11,7 +11,7 @@ public class ChallengeSlot extends Slot {
   public static final Logger LOGGER = LoggerFactory.getLogger(ChallengeMod.MOD_ID);
 
   public ChallengeSlot(final Container container, final int slot, final int x, final int y) {
-    super(container, slot, x, y);
+    super(container, slot, x, y, Slot.Section.CONTAINER);
   }
 
   @Override

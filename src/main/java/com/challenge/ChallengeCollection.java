@@ -81,7 +81,7 @@ public class ChallengeCollection implements Container {
 
     SequencedSet<DataComponentType<?>> hidden =
         new ReferenceLinkedOpenHashSet<>(BuiltInRegistries.DATA_COMPONENT_TYPE.stream().toList());
-    newItemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, hidden));
+    newItemStack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, false, hidden));
     newItemStack.set(DataComponents.CUSTOM_NAME, name);
     return newItemStack;
   }
